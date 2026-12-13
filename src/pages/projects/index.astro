@@ -1,0 +1,65 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import ProjectRow from '../../components/ProjectRow.astro';
+import GithubNote from '../../components/GithubNote.astro';
+import { projectsWithRepos, fmtShort } from '../../lib/site-data';
+const { enriched, unlisted, status, fetchedAt } = await projectsWithRepos();
+const featured = enriched.filter((e) => e.project.data.featured);
+const tags = [...new Set(enriched.flatMap((e) => e.project.data.tags))].sort();
+---
+<Base title="Projects" description="Engineering, software and research projects, with live data from GitHub.">
+  <PageHead title="Projects" kind="projects" intro="What I have built and am building: forecasting, security tools, study apps, research software.">
+    <GithubNote status={status} fetchedAt={fetchedAt} />
+  </PageHead>
+  <div class="wrap">
+    {featured.length > 0 && (
+      <section class="feat" aria-labelledby="f-h">
+        <div class="section-head"><h2 id="f-h">Featured</h2></div>
+        <div class="grid">{featured.map((e) => <ProjectRow project={e.project} repo={e.repo} big />)}</div>
+      </section>
+    )}
+    <section aria-labelledby="a-h" class="sec">
+      <div class="section-head"><h2 id="a-h">All projects</h2><span class="meta" id="count" aria-live="polite">{enriched.length} projects</span></div>
+      <div class="filter" role="group" aria-label="Filter projects by topic">
+        <button type="button" aria-pressed="true" data-t="">All</button>
+        {tags.map((t) => <button type="button" aria-pressed="false" data-t={t}>{t}</button>)}
+      </div>
+      <div id="all">{enriched.map((e) => <ProjectRow project={e.project} repo={e.repo} />)}</div>
+    </section>
+    {unlisted.length > 0 && (
+      <section aria-labelledby="u-h" class="sec">
+        <div class="section-head"><h2 id="u-h">Also on GitHub</h2></div>
+        <p class="lead">Public repositories without a write-up yet, straight from GitHub.</p>
+        <ul class="repos">
+          {unlisted.map((r) => (
+            <li><a href={r.url} rel="noopener noreferrer">{r.name}</a> <span class="meta">{[r.language, `${r.stars} stars`, `updated ${fmtShort(new Date(r.pushedAt))}`].filter(Boolean).join(' · ')}</span>{r.description && <p>{r.description}</p>}</li>
+          ))}
+        </ul>
+      </section>
+    )}
+  </div>
+</Base>
+<style>
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 0 48px; }
+  .sec { margin-top: 72px; }
+  .filter { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .filter button { min-height: 40px; padding: 6px 12px; font: 500 14px var(--mono); background: none; color: var(--ink-2); border: 1px solid var(--rule); border-radius: 2px; cursor: pointer; }
+  .filter button[aria-pressed='true'] { border-color: var(--ink); color: var(--ink); box-shadow: inset 0 -3px 0 var(--saffron); }
+  .lead { color: var(--ink-2); }
+  .repos { list-style: none; margin: 0; padding: 0; }
+  .repos li { padding: 14px 0; border-bottom: 1px solid var(--rule); }
+  .repos a { font: 450 21px var(--serif); }
+  .repos p { margin: 4px 0 0; color: var(--ink-2); }
+</style>
+<script>
+  const btns = document.querySelectorAll<HTMLButtonElement>('.filter button');
+  const rows = document.querySelectorAll<HTMLElement>('#all .pr');
+  const count = document.getElementById('count')!;
+  btns.forEach((b) => b.addEventListener('click', () => {
+    btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    let n = 0;
+    rows.forEach((r) => { const on = !b.dataset.t || (r.dataset.tags ?? '').split(' ').includes(b.dataset.t); r.hidden = !on; if (on) n++; });
+    count.textContent = `${n} ${n === 1 ? 'project' : 'projects'}${b.dataset.t ? ` in ${b.dataset.t}` : ''}`;
+  }));
+</script>

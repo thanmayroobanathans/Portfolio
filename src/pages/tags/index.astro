@@ -1,0 +1,15 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import { contentIndex } from '../../lib/site-data';
+import { withBase } from '../../site.config.mjs';
+const { docs } = contentIndex();
+const counts = new Map<string, number>();
+for (const d of docs) for (const t of d.tags) counts.set(t, (counts.get(t) ?? 0) + 1);
+const tags = [...counts].sort((a, b) => a[0].localeCompare(b[0]));
+---
+<Base title="Tags" description="Every tag used across the journal, garden, research and projects.">
+  <PageHead title="Tags" intro={`${tags.length} tags across everything on the site.`} />
+  <div class="wrap"><ul class="tags big">{tags.map(([t, n]) => <li><a class="tag" href={withBase(`/tags/${t}/`)}>{t} <span>{n}</span></a></li>)}</ul></div>
+</Base>
+<style>.big .tag { font-size: 15px; padding: 10px 12px; } .big span { color: var(--ink-3); margin-left: 4px; }</style>

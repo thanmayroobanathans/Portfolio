@@ -1,0 +1,20 @@
+---
+interface Props { title: string; intro?: string; kind?: string }
+const { title, intro, kind } = Astro.props;
+---
+<header class="ph wrap">
+  {kind && <p class="kind"><span class={`dot ${kind}`}></span></p>}
+  <h1>{title}</h1>
+  {intro && <p class="intro">{intro}</p>}
+  <div class="aside"><slot /></div>
+</header>
+<style>
+  .ph { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 16px 48px; align-items: end; padding-top: clamp(40px, 7vw, 88px); padding-bottom: 36px; margin-bottom: 40px; border-bottom: 1px solid var(--rule); }
+  .kind { margin: 0; grid-column: 1 / -1; }
+  .kind .dot { width: 12px; height: 12px; }
+  h1 { font-size: clamp(44px, 7vw, 84px); line-height: 0.98; letter-spacing: -0.025em; font-weight: 400; grid-column: 1; }
+  .intro { grid-column: 1; font: 400 clamp(19px, 2vw, 22px)/1.5 var(--serif); color: var(--ink-2); max-width: 52ch; margin: 0; }
+  .aside { grid-column: 2; grid-row: 2 / span 2; align-self: end; }
+  .aside:empty { display: none; }
+  @media (max-width: 820px) { .ph { grid-template-columns: minmax(0, 1fr); } .aside { grid-column: 1; grid-row: auto; } }
+</style>

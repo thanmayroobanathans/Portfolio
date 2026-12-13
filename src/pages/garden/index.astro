@@ -1,0 +1,91 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Status from '../../components/Status.astro';
+import { published, href, contentIndex, fmtShort } from '../../lib/site-data';
+import { excerpt, orphans } from '../../lib/content-index.ts';
+import { withBase } from '../../site.config.mjs';
+const notes = await published('garden');
+const { graph } = contentIndex();
+const deg = new Map(graph.nodes.map((n) => [n.id, n.degree]));
+const lonely = orphans(graph, 'garden');
+const clusters = new Map<string, typeof notes>();
+for (const n of notes) for (const t of n.data.tags) clusters.set(t, [...(clusters.get(t) ?? []), n]);
+const topics = [...clusters].filter(([, v]) => v.length > 1).sort((a, b) => b[1].length - a[1].length);
+const counts = { seed: 0, developing: 0, evergreen: 0 } as Record<string, number>;
+notes.forEach((n) => counts[n.data.status]++);
+---
+<Base title="Garden" description="A connected garden of notes: ideas at every stage, linked to each other, to projects and to the journal.">
+  <PageHead title="Garden" kind="garden" intro="Notes that grow. Seeds are first thoughts, developing notes are taking shape, evergreens are kept up to date. Every link is two-way.">
+    <p class="side"><a href={withBase('/graph/')}>See how everything connects</a></p>
+  </PageHead>
+  <div class="wrap">
+    <div class="filter" role="group" aria-label="Show notes by stage">
+      <button type="button" aria-pressed="true" data-s="all">All <span>{notes.length}</span></button>
+      {(['seed', 'developing', 'evergreen'] as const).map((s) => <button type="button" aria-pressed="false" data-s={s}><Status status={s} /> <span>{counts[s]}</span></button>)}
+    </div>
+    <ul class="notes" id="notes">
+      {notes.map((n) => (
+        <li data-s={n.data.status}>
+          <a href={href('garden', n.id)}>
+            <span class="t">{n.data.title}{n.data.example && <span class="badge">Example</span>}</span>
+            <span class="x">{n.data.description ?? excerpt(n.body ?? '', 130)}</span>
+            <span class="meta m"><Status status={n.data.status} /><span>{deg.get(`garden/${n.id}`) ?? 0} links</span>{n.data.tended ? <span>tended {fmtShort(n.data.tended)}</span> : n.data.planted && <span>planted {fmtShort(n.data.planted)}</span>}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <p class="meta empty" id="empty" hidden>No notes at this stage yet.</p>
+
+    {topics.length > 0 && (
+      <section class="sec">
+        <div class="section-head"><h2>Topic clusters</h2></div>
+        <div class="topics">
+          {topics.map(([t, ns]) => (
+            <div><h3><a href={withBase(`/tags/${t}/`)}>{t.replace(/-/g, ' ')}</a></h3><ul>{ns.map((n) => <li><a href={href('garden', n.id)}>{n.data.title}</a></li>)}</ul></div>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <section class="sec">
+      <div class="section-head"><h2>Unconnected notes</h2></div>
+      {lonely.length ? (
+        <><p class="lead">These link to nothing and nothing links to them. Each is a chance to connect an idea.</p>
+        <ul class="tags">{lonely.map((n) => <li><a class="tag" href={withBase(n.url)}>{n.label}</a></li>)}</ul></>
+      ) : <p class="lead">Every note is connected to at least one other.</p>}
+    </section>
+  </div>
+</Base>
+<style>
+  .side a { font-size: 17px; }
+  .filter { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 26px; }
+  .filter button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 14px; font: 500 15px var(--sans); background: none; color: var(--ink-2); border: 1px solid var(--rule); border-radius: 2px; cursor: pointer; }
+  .filter button span { font-family: var(--mono); font-size: 13px; color: var(--ink-3); }
+  .filter button[aria-pressed='true'] { border-color: var(--ink); color: var(--ink); box-shadow: inset 0 -3px 0 var(--saffron); }
+  .notes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); border-top: 1px solid var(--rule); border-left: 1px solid var(--rule); }
+  .notes li { border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+  .notes a { display: flex; flex-direction: column; gap: 8px; height: 100%; padding: 22px 22px 18px; color: var(--ink); text-decoration: none; }
+  .notes a:hover { background: var(--paper-2); }
+  .t { font: 450 23px/1.2 var(--serif); display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+  .x { color: var(--ink-2); font-size: 16px; line-height: 1.5; flex: 1; }
+  .m { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+  .sec { margin-top: 72px; }
+  .lead { color: var(--ink-2); }
+  .topics { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 28px 36px; }
+  .topics h3 { font-size: 21px; text-transform: capitalize; margin-bottom: 6px; }
+  .topics h3 a { color: var(--ink); }
+  .topics ul { list-style: none; margin: 0; padding: 0; }
+  .topics li { padding: 4px 0; font-size: 16px; }
+</style>
+<script>
+  const btns = document.querySelectorAll<HTMLButtonElement>('.filter button');
+  const items = document.querySelectorAll<HTMLLIElement>('#notes li');
+  const empty = document.getElementById('empty')!;
+  btns.forEach((b) => b.addEventListener('click', () => {
+    btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    let shown = 0;
+    items.forEach((li) => { const on = b.dataset.s === 'all' || li.dataset.s === b.dataset.s; li.hidden = !on; if (on) shown++; });
+    empty.hidden = shown > 0;
+  }));
+</script>

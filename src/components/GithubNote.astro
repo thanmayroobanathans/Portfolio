@@ -1,0 +1,18 @@
+---
+import { fmtDate } from '../lib/site-data';
+import { site } from '../site.config.mjs';
+interface Props { status: string; fetchedAt: string | null }
+const { status, fetchedAt } = Astro.props;
+const when = fetchedAt ? fmtDate(new Date(fetchedAt)) : '';
+const text = {
+  live: `Repository details come from GitHub (@${site.github.username}), checked ${when}.`,
+  cached: `Repository details come from GitHub (@${site.github.username}), checked ${when}.`,
+  stale: `GitHub could not be reached for this build, so repository details are from ${when}.`,
+  unavailable: 'GitHub could not be reached when this page was built, so stars, languages and dates are missing. Everything else is from the project notes.'
+}[status] ?? '';
+---
+<p class:list={['ghn', 'meta', status]} role={status === 'unavailable' || status === 'stale' ? 'status' : undefined}>{text}</p>
+<style>
+  .ghn { margin: 0; padding: 10px 0 0; }
+  .ghn.unavailable, .ghn.stale { color: var(--ink-2); border-left: 3px solid var(--saffron); padding: 6px 0 6px 12px; }
+</style>

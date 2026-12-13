@@ -1,0 +1,28 @@
+---
+import { site, withBase } from '../site.config.mjs';
+import Jali from './Jali.astro';
+---
+<footer class="site">
+  <Jali class="band" />
+  <div class="wrap cols">
+    <div>
+      <p class="who">{site.name}</p>
+      <p class="meta">Written and built in Vellore, India. Content is mine; the code is {site.license}-licensed.</p>
+    </div>
+    <ul>
+      <li><a href={withBase('/rss.xml')}>RSS feed</a></li>
+      <li><a href={withBase('/tags/')}>All tags</a></li>
+      <li><a href={withBase('/journal/calendar/')}>Writing calendar</a></li>
+      {site.author.links.map((l) => <li><a href={l.href} rel="me noopener">{l.label}</a></li>)}
+    </ul>
+  </div>
+</footer>
+<style>
+  footer.site { margin-top: 96px; border-top: 1px solid var(--rule); color: var(--ink-2); }
+  footer :global(.band) { display: block; width: 100%; height: 36px; color: var(--saffron); opacity: 0.55; }
+  .cols { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; padding-block: 28px 56px; }
+  .who { font: 500 20px var(--serif); color: var(--ink); margin: 0 0 6px; }
+  ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 22px; }
+  a { color: var(--ink-2); display: inline-block; padding: 8px 0; }
+  a:hover { color: var(--ink); }
+</style>

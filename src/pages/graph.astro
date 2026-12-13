@@ -1,0 +1,132 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import GraphSVG from '../components/GraphSVG.astro';
+import { contentIndex, COLLECTION_LABEL } from '../lib/site-data';
+import { withBase } from '../site.config.mjs';
+const { graph } = contentIndex();
+const cols = ['garden', 'journal', 'research', 'projects'] as const;
+const grouped = cols.map((c) => ({ c, nodes: graph.nodes.filter((n) => n.collection === c).sort((a, b) => b.degree - a.degree || a.label.localeCompare(b.label)) })).filter((g) => g.nodes.length);
+---
+<Base title="Graph" description="Every note, entry and project as a graph. Lines are real links between them.">
+  <PageHead title="Graph" intro={`${graph.nodes.length} pieces and ${graph.links.length} links. Every line is a real link written in the text; dashed lines are links set in frontmatter.`} />
+  <div class="wrap">
+    <div class="controls">
+      <label class="find"><span class="sr">Highlight nodes</span><input id="gq" type="search" placeholder="Highlight by title or tag" autocomplete="off" /></label>
+      <fieldset class="kinds">
+        <legend class="sr">Show</legend>
+        {cols.map((c) => <label><input type="checkbox" checked value={c} /> <span class={`dot ${c}`}></span> {COLLECTION_LABEL[c]}</label>)}
+      </fieldset>
+      <div class="zoom" role="group" aria-label="Zoom">
+        <button type="button" data-z="in" aria-label="Zoom in">+</button>
+        <button type="button" data-z="out" aria-label="Zoom out">−</button>
+        <button type="button" data-z="reset">Reset</button>
+      </div>
+    </div>
+    <p class="meta" id="gstatus" aria-live="polite">Drag to move, scroll or pinch to zoom, click a node to open it.</p>
+    <div class="stage">
+      <GraphSVG graph={graph} id="g" label="Knowledge graph of notes, journal entries, research and projects" />
+      <div class="tip" id="tip" role="tooltip" hidden></div>
+    </div>
+
+    <section class="list" aria-labelledby="list-h">
+      <div class="section-head"><h2 id="list-h">The same graph, as a list</h2></div>
+      <div class="cols">
+        {grouped.map((g) => (
+          <div>
+            <h3><span class={`dot ${g.c}`}></span> {COLLECTION_LABEL[g.c]}</h3>
+            <ul>{g.nodes.map((n) => {
+              const out = graph.links.filter((l) => l.source === n.id || l.target === n.id).map((l) => (l.source === n.id ? l.target : l.source));
+              const names = [...new Set(out)].map((id) => graph.nodes.find((x) => x.id === id)?.label).filter(Boolean);
+              return <li><a href={withBase(n.url)}>{n.label}</a> <span class="meta">{n.degree} {n.degree === 1 ? 'link' : 'links'}</span>{names.length > 0 && <span class="to">to {names.join(', ')}</span>}</li>;
+            })}</ul>
+          </div>
+        ))}
+      </div>
+    </section>
+  </div>
+</Base>
+<style>
+  .controls { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; margin-bottom: 8px; }
+  .find input { font: 400 17px var(--sans); min-height: 44px; padding: 8px 12px; width: min(320px, 80vw); border: 1px solid var(--rule); border-radius: 2px; background: var(--paper); color: var(--ink); }
+  .kinds { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; }
+  .kinds label { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 16px; cursor: pointer; }
+  .kinds input { width: 18px; height: 18px; accent-color: var(--saffron); }
+  .zoom { display: flex; gap: 4px; }
+  .zoom button { min-width: 44px; min-height: 44px; font: 500 16px var(--mono); background: none; color: var(--ink); border: 1px solid var(--rule); border-radius: 2px; cursor: pointer; }
+  .stage { position: relative; border: 1px solid var(--rule); background: var(--paper-2); margin-top: 8px; touch-action: none; overflow: hidden; }
+  .stage :global(svg) { cursor: grab; aspect-ratio: 3 / 2; }
+  .tip { position: absolute; max-width: 300px; padding: 12px 14px; background: var(--paper); border: 1px solid var(--ink); border-radius: 2px; font-size: 15px; line-height: 1.45; pointer-events: none; box-shadow: 0 10px 30px rgba(0,0,0,.15); }
+  .tip b { display: block; font: 500 18px/1.25 var(--serif); margin-bottom: 4px; }
+  .list { margin-top: 72px; }
+  .cols { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 32px 40px; }
+  .cols h3 { font-size: 22px; margin-bottom: 8px; }
+  .cols ul { list-style: none; margin: 0; padding: 0; }
+  .cols li { padding: 8px 0; border-bottom: 1px solid var(--rule); }
+  .cols li a { font-size: 17px; }
+  .to { display: block; font-size: 14px; color: var(--ink-3); }
+  @media (max-width: 700px) { .stage :global(svg) { aspect-ratio: 1 / 1; } }
+</style>
+<script>
+  import { select } from 'd3-selection';
+  import { zoom, zoomIdentity } from 'd3-zoom';
+  const svgEl = document.querySelector<SVGSVGElement>('#g')!;
+  const svg = select(svgEl);
+  const vp = svg.select<SVGGElement>('.viewport');
+  const z = zoom<SVGSVGElement, unknown>().scaleExtent([0.5, 6]).on('zoom', (e) => vp.attr('transform', e.transform.toString()));
+  svg.call(z).on('dblclick.zoom', null);
+  document.querySelectorAll<HTMLButtonElement>('.zoom button').forEach((b) => b.addEventListener('click', () => {
+    if (b.dataset.z === 'in') svg.call(z.scaleBy, 1.4);
+    else if (b.dataset.z === 'out') svg.call(z.scaleBy, 1 / 1.4);
+    else svg.call(z.transform, zoomIdentity);
+  }));
+
+  const nodes = [...svgEl.querySelectorAll<SVGAElement>('a.node')];
+  const lines = [...svgEl.querySelectorAll<SVGLineElement>('line')];
+  const status = document.getElementById('gstatus')!;
+  const q = document.getElementById('gq') as HTMLInputElement;
+  const boxes = [...document.querySelectorAll<HTMLInputElement>('.kinds input')];
+
+  function apply() {
+    const term = q.value.trim().toLowerCase();
+    const show = new Set(boxes.filter((b) => b.checked).map((b) => b.value));
+    const visible = new Set<string>();
+    let hits = 0;
+    for (const n of nodes) {
+      const on = show.has(n.dataset.c!);
+      n.style.display = on ? '' : 'none';
+      if (on) visible.add(n.dataset.id!);
+      const hit = !!term && on && ((n.dataset.label ?? '').toLowerCase().includes(term) || (n.dataset.tags ?? '').includes(term));
+      n.classList.toggle('hit', hit);
+      n.classList.toggle('faded', !!term && !hit);
+      if (hit) hits++;
+    }
+    for (const l of lines) l.style.display = visible.has(l.dataset.s!) && visible.has(l.dataset.t!) ? '' : 'none';
+    status.textContent = term ? `${hits} ${hits === 1 ? 'match' : 'matches'} for “${q.value.trim()}”.` : `${visible.size} pieces shown.`;
+  }
+  q.addEventListener('input', apply);
+  boxes.forEach((b) => b.addEventListener('change', apply));
+
+  // Hover and focus previews.
+  const tip = document.getElementById('tip')!;
+  const stage = tip.parentElement!;
+  const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+  function show(n: SVGAElement) {
+    tip.innerHTML = `<b>${esc(n.dataset.label ?? '')}</b>${esc(n.dataset.excerpt ?? '')}`;
+    tip.hidden = false;
+    const r = n.getBoundingClientRect(), s = stage.getBoundingClientRect();
+    const left = Math.min(Math.max(8, r.left - s.left + r.width / 2 - 150), s.width - 308);
+    const top = r.bottom - s.top + 8 + 120 > s.height ? r.top - s.top - tip.offsetHeight - 8 : r.bottom - s.top + 8;
+    tip.style.left = left + 'px';
+    tip.style.top = Math.max(8, top) + 'px';
+    const id = n.dataset.id;
+    lines.forEach((l) => l.classList.toggle('lit', l.dataset.s === id || l.dataset.t === id));
+  }
+  function hide() { tip.hidden = true; lines.forEach((l) => l.classList.remove('lit')); }
+  nodes.forEach((n) => {
+    n.addEventListener('mouseenter', () => show(n));
+    n.addEventListener('focus', () => show(n));
+    n.addEventListener('mouseleave', hide);
+    n.addEventListener('blur', hide);
+  });
+</script>

@@ -1,0 +1,49 @@
+---
+// Server-rendered knowledge graph. Positions are computed at build time, so the graph
+// is readable and clickable with no JavaScript and never animates.
+import { withBase } from '../site.config.mjs';
+import type { Graph } from '../lib/content-index.ts';
+interface Props { graph: Graph; mini?: boolean; id?: string; label?: string; focus?: string }
+const { graph, mini = false, id = 'graph', label = 'Knowledge graph', focus } = Astro.props;
+const byId = new Map(graph.nodes.map((n) => [n.id, n]));
+const r = (d: number) => (mini ? 7 + Math.sqrt(d) * 3.5 : 5 + Math.sqrt(d) * 3.2);
+const near = focus ? new Set(graph.links.filter((l) => l.source === focus || l.target === focus).flatMap((l) => [l.source, l.target])) : null;
+---
+<svg id={id} class:list={['graph', { mini }]} viewBox={`0 0 ${graph.width} ${graph.height}`} role={mini ? 'img' : 'group'} aria-label={label}>
+  <g class="viewport">
+    <g class="links">
+      {graph.links.map((l) => {
+        const a = byId.get(l.source), b = byId.get(l.target);
+        return a && b && <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} data-s={l.source} data-t={l.target} class:list={[l.kind, { lit: near && near.has(l.source) && near.has(l.target) }]} />;
+      })}
+    </g>
+    <g class="nodes">
+      {graph.nodes.map((n) => mini ? (
+        <g class:list={['node', n.collection]}><circle cx={n.x} cy={n.y} r={r(n.degree)} /></g>
+      ) : (
+        <a href={withBase(n.url)} class:list={['node', n.collection, { orphan: n.degree === 0, dim: near && !near.has(n.id), focus: n.id === focus }]}
+           data-id={n.id} data-c={n.collection} data-tags={n.tags.join(' ')} data-label={n.label} data-excerpt={n.excerpt}>
+          <circle cx={n.x} cy={n.y} r={r(n.degree)} />
+          <text x={n.x} y={n.y + r(n.degree) + 14} text-anchor="middle">{n.label}</text>
+        </a>
+      ))}
+    </g>
+  </g>
+</svg>
+<style>
+  .graph { display: block; width: 100%; height: auto; font-family: var(--sans); }
+  .graph line { stroke: var(--ink-3); stroke-opacity: 0.35; stroke-width: 1.2; }
+  .graph line.related { stroke-dasharray: 4 4; }
+  .graph line.lit { stroke: var(--saffron); stroke-opacity: 0.9; stroke-width: 2; }
+  .graph circle { stroke: var(--paper); stroke-width: 2; }
+  .graph .journal circle { fill: var(--j); } .graph .garden circle { fill: var(--g); } .graph .research circle { fill: var(--r); } .graph .projects circle { fill: var(--p); }
+  .graph text { font-size: 13px; fill: var(--ink-2); paint-order: stroke; stroke: var(--paper); stroke-width: 4px; stroke-linejoin: round; pointer-events: none; }
+  .graph a:focus-visible { outline: none; }
+  .graph a:focus-visible circle, .graph a:hover circle, .graph .focus circle { stroke: var(--saffron); stroke-width: 3.5; }
+  .graph a:hover text, .graph a:focus-visible text { fill: var(--ink); font-weight: 600; }
+  .graph .dim { opacity: 0.25; }
+  .graph .faded { opacity: 0.12; }
+  .graph .hit circle { stroke: var(--saffron); stroke-width: 4; }
+  .graph.mini line { stroke-opacity: 0.55; stroke-width: 2; }
+  .graph.mini circle { stroke-width: 3; }
+</style>

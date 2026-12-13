@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+---
+<Base title="Search" description="Search the journal, garden, research, projects and tags.">
+  <PageHead title="Search" intro="Search everything: journal, garden, research, projects and tags. Press / or Ctrl K on any page to search from there." />
+  <div class="wrap">
+    <button class="btn solid" type="button" data-open-search>Open search</button>
+    <noscript><p>Search needs JavaScript. Every page is also reachable from the <a href="../tags/">tags</a> and the <a href="../graph/">graph</a>.</p></noscript>
+  </div>
+</Base>
+<script>
+  const q = new URLSearchParams(location.search).get('q');
+  addEventListener('load', () => (window as any).openSearch?.(q ?? ''));
+</script>

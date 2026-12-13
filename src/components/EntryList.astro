@@ -1,0 +1,32 @@
+---
+import { fmtShort, href, minutes } from '../lib/site-data';
+import type { Collection } from '../lib/schemas.ts';
+interface Props { entries: any[]; collection: Collection; showCategory?: boolean; compact?: boolean }
+const { entries, collection, showCategory = true, compact = false } = Astro.props;
+---
+<ol class:list={['entries', { compact }]}>
+  {entries.map((e) => (
+    <li>
+      <time datetime={e.data.date?.toISOString()}>{fmtShort(e.data.date)}</time>
+      <div>
+        <h3><a href={href(collection, e.id)}>{e.data.title}</a>{e.data.draft && <span class="badge draft">Draft</span>}{e.data.example && <span class="badge">Example</span>}</h3>
+        {!compact && e.data.description && <p>{e.data.description}</p>}
+        <p class="meta">{showCategory && e.data.category && <span>{e.data.category.replace('-', ' ')}</span>}<span>{minutes(e.body)} min read</span>{e.data.status && collection === 'research' && <span>{e.data.status}</span>}</p>
+      </div>
+    </li>
+  ))}
+</ol>
+<style>
+  .entries { list-style: none; margin: 0; padding: 0; }
+  li { display: grid; grid-template-columns: 7.5em minmax(0, 1fr); gap: 4px 24px; padding: 18px 0; border-bottom: 1px solid var(--rule); }
+  li:first-child { padding-top: 4px; }
+  time { padding-top: 6px; }
+  h3 { font-size: clamp(21px, 2.3vw, 25px); display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  h3 a { color: var(--ink); text-decoration: none; }
+  h3 a:hover { text-decoration: underline; text-decoration-color: var(--saffron); }
+  p { margin: 6px 0 0; color: var(--ink-2); max-width: 64ch; }
+  .meta { display: flex; gap: 14px; text-transform: lowercase; }
+  .compact li { padding: 12px 0; }
+  .compact h3 { font-size: 20px; }
+  @media (max-width: 560px) { li { grid-template-columns: minmax(0, 1fr); } time { padding: 0; } }
+</style>

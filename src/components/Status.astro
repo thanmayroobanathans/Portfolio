@@ -1,0 +1,18 @@
+---
+// Garden note maturity, drawn as a growing mark rather than an emoji.
+interface Props { status: 'seed' | 'developing' | 'evergreen'; label?: boolean }
+const { status, label = true } = Astro.props;
+const text = { seed: 'Seed', developing: 'Developing', evergreen: 'Evergreen' }[status];
+---
+<span class="st" title={`${text}: ${status === 'seed' ? 'a first thought' : status === 'developing' ? 'taking shape' : 'mature and kept up to date'}`}>
+  <svg viewBox="0 0 16 16" aria-hidden="true">
+    {status === 'seed' && <circle cx="8" cy="10" r="3" fill="none" stroke="currentColor" stroke-width="1.6" />}
+    {status === 'developing' && <><path d="M8 14V7" stroke="currentColor" stroke-width="1.6" /><path d="M8 8C8 5 5.5 3.5 3 4c0 2.5 2 4 5 4Z" fill="currentColor" /></>}
+    {status === 'evergreen' && <><path d="M8 15V10" stroke="currentColor" stroke-width="1.6" /><path d="M8 1 13 10H3Z" fill="currentColor" /></>}
+  </svg>
+  {label ? <span>{text}</span> : <span class="sr">{text}</span>}
+</span>
+<style>
+  .st { display: inline-flex; align-items: center; gap: 5px; font: 500 13px/1 var(--mono); color: var(--g); }
+  svg { width: 15px; height: 15px; }
+</style>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 150" font-family="system-ui,sans-serif" font-size="15">
+  <title>Simulation loop</title>
+  <style>rect{fill:#f3ede1;stroke:#8a6a3b;stroke-width:1.5}text{fill:#1a1712}path{stroke:#b35f1a;stroke-width:2;fill:none}</style>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b35f1a" stroke="none"/></marker></defs>
+  <rect x="10" y="40" width="120" height="50" rx="8"/><text x="70" y="70" text-anchor="middle">Pace model</text>
+  <rect x="165" y="40" width="130" height="50" rx="8"/><text x="230" y="70" text-anchor="middle">Draw race times</text>
+  <rect x="330" y="40" width="120" height="50" rx="8"/><text x="390" y="70" text-anchor="middle">Add incidents</text>
+  <rect x="485" y="40" width="120" height="50" rx="8"/><text x="545" y="70" text-anchor="middle">Record winner</text>
+  <rect x="630" y="40" width="80" height="50" rx="8"/><text x="670" y="70" text-anchor="middle">Count</text>
+  <path d="M130 65H162" marker-end="url(#a)"/><path d="M295 65H327" marker-end="url(#a)"/><path d="M450 65H482" marker-end="url(#a)"/><path d="M605 65H627" marker-end="url(#a)"/>
+  <path d="M545 90V125H230V93" marker-end="url(#a)"/><text x="388" y="142" text-anchor="middle" font-size="13">repeat N times</text>
+</svg>

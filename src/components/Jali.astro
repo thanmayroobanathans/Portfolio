@@ -1,0 +1,17 @@
+---
+// A jali (perforated stone screen) lattice: interlocking eight-point stars on a square grid.
+interface Props { class?: string; id?: string; size?: number }
+const { class: cls, id = 'jali-' + Math.random().toString(36).slice(2, 7), size = 36 } = Astro.props;
+const h = size / 2, q = size / 4;
+const star = `M${h} 2 L${h + q * 0.62} ${h - q * 0.62} L${size - 2} ${h} L${h + q * 0.62} ${h + q * 0.62} L${h} ${size - 2} L${h - q * 0.62} ${h + q * 0.62} L2 ${h} L${h - q * 0.62} ${h - q * 0.62} Z`;
+---
+<svg class={cls} width="100%" height="100%" aria-hidden="true" focusable="false" preserveAspectRatio="none">
+  <defs>
+    <pattern id={id} width={size} height={size} patternUnits="userSpaceOnUse">
+      <path d={star} fill="none" stroke="currentColor" stroke-width="1" />
+      <rect x={h - 3} y={h - 3} width="6" height="6" transform={`rotate(45 ${h} ${h})`} fill="none" stroke="currentColor" stroke-width="1" />
+      <path d={`M0 0 L${q} ${q} M${size} 0 L${size - q} ${q} M0 ${size} L${q} ${size - q} M${size} ${size} L${size - q} ${size - q}`} stroke="currentColor" stroke-width="1" />
+    </pattern>
+  </defs>
+  <rect width="100%" height="100%" fill={`url(#${id})`} />
+</svg>

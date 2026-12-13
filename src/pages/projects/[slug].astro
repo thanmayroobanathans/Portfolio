@@ -1,0 +1,87 @@
+---
+import { render } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import GithubNote from '../../components/GithubNote.astro';
+import { projectsWithRepos, fmtDate, linksFor } from '../../lib/site-data';
+import { site, withBase } from '../../site.config.mjs';
+
+export async function getStaticPaths() {
+  const { enriched, status, fetchedAt } = await projectsWithRepos();
+  return enriched.map((e) => ({ params: { slug: e.project.id }, props: { p: e.project, repo: e.repo, status, fetchedAt } }));
+}
+const { p, repo, status, fetchedAt } = Astro.props;
+const d = p.data;
+const { Content } = await render(p);
+const { backlinks } = linksFor('projects', p.id);
+const code = !d.private && d.repo ? `https://github.com/${site.github.username}/${d.repo}` : null;
+const live = d.live ?? repo?.homepage ?? null;
+const label = { building: 'Building now', shipped: 'Shipped', paused: 'Paused', begun: 'Just begun', archived: 'Archived' }[d.status as string];
+const list = (title: string, items: string[]) => ({ title, items });
+const sections = [list('Features', d.features), list('Technical challenges', d.challenges), list('Roadmap', d.roadmap)].filter((s) => s.items.length);
+---
+<Base title={d.title} description={d.summary} type="article" tags={d.tags}>
+  <article class="wrap pj" data-pagefind-body data-pagefind-meta="type:Projects">
+    <span data-pagefind-filter="type:Projects" hidden></span>
+    <header class="head">
+      <p class="crumb"><span class="dot projects"></span> <a href={withBase('/projects/')}>Projects</a></p>
+      <h1 data-pagefind-meta="title">{d.title}</h1>
+      <p class="dek">{d.summary}</p>
+      <div class="actions">
+        {live && <a class="btn solid" href={live} rel="noopener noreferrer">Open it</a>}
+        {code && <a class="btn" href={code} rel="noopener noreferrer">View the code</a>}
+        {d.private && <span class="meta">The code is private.</span>}
+      </div>
+    </header>
+    <div class="cols">
+      <aside class="facts" aria-label="Project facts">
+        <dl>
+          <div><dt>Status</dt><dd>{label}</dd></div>
+          {repo?.language && <div><dt>Language</dt><dd>{repo.language}</dd></div>}
+          {repo && <div><dt>Stars</dt><dd>{repo.stars}</dd></div>}
+          {repo && <div><dt>Last updated</dt><dd><time datetime={repo.pushedAt}>{fmtDate(new Date(repo.pushedAt))}</time></dd></div>}
+          {d.stack.length > 0 && <div><dt>Built with</dt><dd>{d.stack.join(', ')}</dd></div>}
+          {repo && repo.topics.length > 0 && <div><dt>Topics</dt><dd>{repo.topics.join(', ')}</dd></div>}
+        </dl>
+        {!d.private && d.repo && <GithubNote status={status} fetchedAt={fetchedAt} />}
+      </aside>
+      <div class="main">
+        <div class="prose"><Content /></div>
+        {sections.map((s) => (
+          <section class="lst"><h2>{s.title}</h2><ul>{s.items.map((i: string) => <li>{i}</li>)}</ul></section>
+        ))}
+        {d.screenshots.length > 0 && (
+          <section class="shots"><h2>Screenshots</h2>{d.screenshots.map((s: any) => <figure><img src={withBase(s.src)} alt={s.alt} loading="lazy" decoding="async" /><figcaption>{s.alt}</figcaption></figure>)}</section>
+        )}
+        {d.cover && <Image src={d.cover} alt={d.coverAlt ?? ''} widths={[480, 960]} sizes="(min-width: 900px) 720px, 100vw" />}
+      </div>
+    </div>
+    <footer class="after" data-pagefind-ignore>
+      {d.tags.length > 0 && <div><h2>Tags</h2><ul class="tags">{d.tags.map((t: string) => <li><a class="tag" href={withBase(`/tags/${t}/`)} data-pagefind-filter="tag">{t}</a></li>)}</ul></div>}
+      <div><h2>Written about in</h2>{backlinks.length ? <ul class="links">{backlinks.map((b) => <li><span class={`dot ${b.collection}`}></span> <a href={withBase(b.url)}>{b.title}</a></li>)}</ul> : <p class="none">No notes link here yet.</p>}</div>
+    </footer>
+  </article>
+</Base>
+<style>
+  .pj { padding-top: clamp(32px, 6vw, 72px); }
+  .head { max-width: 900px; margin-bottom: 44px; }
+  .crumb { font: 500 15px var(--sans); color: var(--ink-3); margin-bottom: 18px; }
+  .crumb a { color: var(--ink-2); }
+  h1 { font-size: clamp(44px, 7vw, 80px); line-height: 0.98; letter-spacing: -0.025em; font-weight: 420; }
+  .dek { font: 400 clamp(20px, 2.4vw, 25px)/1.4 var(--serif); color: var(--ink-2); margin: 18px 0 26px; max-width: 44ch; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  @media (min-width: 960px) { .cols { grid-template-columns: 260px minmax(0, var(--measure)); gap: 72px; } .facts { position: sticky; top: 100px; align-self: start; } }
+  dl { margin: 0; border-top: 2px solid var(--ink); }
+  dl div { padding: 10px 0; border-bottom: 1px solid var(--rule); }
+  dt { font: 500 12.5px var(--mono); color: var(--ink-3); }
+  dd { margin: 2px 0 0; font-size: 17px; }
+  .lst { margin-top: 40px; max-width: var(--measure); }
+  .lst h2, .shots h2 { font-size: 28px; margin-bottom: 10px; }
+  .lst ul { padding-left: 1.2em; margin: 0; } .lst li { margin: 6px 0; } .lst li::marker { color: var(--saffron); }
+  figure { margin: 24px 0; } figcaption { font-size: 15px; color: var(--ink-3); margin-top: 6px; }
+  .after { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 32px 48px; margin-top: 64px; padding-top: 24px; border-top: 2px solid var(--ink); max-width: 980px; }
+  .after h2 { font: 500 13px var(--mono); color: var(--ink-3); margin-bottom: 12px; }
+  .links { list-style: none; margin: 0; padding: 0; } .links li { padding: 6px 0; } .links a { color: var(--ink); }
+  .none { color: var(--ink-3); font-size: 16px; }
+</style>

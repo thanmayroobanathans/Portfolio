@@ -1,0 +1,131 @@
+---
+import Base from './Base.astro';
+import Status from '../components/Status.astro';
+import { site, withBase } from '../site.config.mjs';
+import { fmtDate, minutes, linksFor, COLLECTION_LABEL } from '../lib/site-data';
+import { excerpt } from '../lib/content-index.ts';
+import type { Collection } from '../lib/schemas.ts';
+import type { MarkdownHeading } from 'astro';
+
+interface Props {
+  entry: any;
+  collection: Collection;
+  headings?: MarkdownHeading[];
+  prev?: { title: string; href: string };
+  next?: { title: string; href: string };
+}
+const { entry, collection, headings = [], prev, next } = Astro.props;
+const d = entry.data;
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const { backlinks, related } = linksFor(collection, entry.id);
+const url = new URL(Astro.url.pathname, site.url).href;
+const enc = encodeURIComponent;
+const share = [
+  ['X', `https://x.com/intent/post?text=${enc(d.title)}&url=${enc(url)}`],
+  ['LinkedIn', `https://www.linkedin.com/sharing/share-offsite/?url=${enc(url)}`],
+  ['WhatsApp', `https://wa.me/?text=${enc(d.title + ' ' + url)}`],
+  ['Email', `mailto:?subject=${enc(d.title)}&body=${enc(url)}`]
+];
+const dateLine = d.date ?? d.planted;
+---
+<Base title={d.title} description={d.description ?? d.summary ?? excerpt(entry.body ?? '', 155)} type="article" published={dateLine} updated={d.updated ?? d.tended} tags={d.tags}>
+  <article class="wrap art" data-pagefind-body data-pagefind-meta={`type:${COLLECTION_LABEL[collection]}`}>
+    <span data-pagefind-filter={`type:${COLLECTION_LABEL[collection]}`} hidden></span>
+    <header class="head">
+      <p class="crumb"><span class={`dot ${collection}`}></span> <a href={withBase(`/${collection}/`)}>{COLLECTION_LABEL[collection]}</a>{d.category && <> / <a href={withBase(`/${collection}/category/${d.category}/`)}>{d.category.replace('-', ' ')}</a></>}</p>
+      <h1 data-pagefind-meta="title">{d.title}</h1>
+      {d.description && <p class="dek">{d.description}</p>}
+      <p class="meta row">
+        {d.date && <time datetime={d.date.toISOString()}>{fmtDate(d.date)}</time>}
+        {d.status && collection === 'garden' && <Status status={d.status} />}
+        {d.planted && <span>Planted <time datetime={d.planted.toISOString()}>{fmtDate(d.planted)}</time></span>}
+        {d.tended && <span>Tended <time datetime={d.tended.toISOString()}>{fmtDate(d.tended)}</time></span>}
+        {d.updated && <span>Updated <time datetime={d.updated.toISOString()}>{fmtDate(d.updated)}</time></span>}
+        {d.status && collection === 'research' && <span>Status: {d.status}</span>}
+        <span>{minutes(entry.body)} min read</span>
+        {d.draft && <span class="badge draft">Draft, not public</span>}
+        {d.example && <span class="badge">Example content, safe to delete</span>}
+      </p>
+    </header>
+
+    <div class:list={['body', { 'has-toc': toc.length > 2 }]}>
+      {toc.length > 2 && (
+        <nav class="toc" aria-label="On this page" data-pagefind-ignore>
+          <p class="meta">On this page</p>
+          <ol>{toc.map((h) => <li class={`d${h.depth}`}><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+        </nav>
+      )}
+      <div class="prose"><slot /></div>
+    </div>
+
+    <footer class="after" data-pagefind-ignore>
+      {d.tags.length > 0 && (
+        <div class="block"><h2>Tags</h2><ul class="tags">{d.tags.map((t: string) => <li><a class="tag" href={withBase(`/tags/${t}/`)} data-pagefind-filter="tag">{t}</a></li>)}</ul></div>
+      )}
+      <div class="block">
+        <h2>Linked from</h2>
+        {backlinks.length ? (
+          <ul class="links">{backlinks.map((b) => <li><span class={`dot ${b.collection}`}></span> <a href={withBase(b.url)}>{b.title}</a></li>)}</ul>
+        ) : <p class="none">Nothing links here yet.</p>}
+      </div>
+      {related.length > 0 && (
+        <div class="block"><h2>Related</h2><ul class="links">{related.map((b) => <li><span class={`dot ${b.collection}`}></span> <a href={withBase(b.url)}>{b.title}</a></li>)}</ul></div>
+      )}
+      <div class="block share">
+        <h2>Share</h2>
+        <ul class="tags">
+          {share.map(([n, u]) => <li><a class="tag" href={u} rel="noopener noreferrer">{n}</a></li>)}
+          <li><button class="tag copy" type="button" data-url={url}>Copy link</button></li>
+        </ul>
+        <p class="meta copied" aria-live="polite"></p>
+      </div>
+      {(prev || next) && (
+        <nav class="pn" aria-label="More entries">
+          {prev ? <a href={prev.href} rel="prev"><span class="meta">Older</span><span>{prev.title}</span></a> : <span></span>}
+          {next ? <a href={next.href} rel="next" class="nx"><span class="meta">Newer</span><span>{next.title}</span></a> : <span></span>}
+        </nav>
+      )}
+    </footer>
+  </article>
+</Base>
+<style>
+  .art { padding-top: clamp(32px, 6vw, 72px); }
+  .head { max-width: 860px; margin-bottom: 40px; }
+  .crumb { font: 500 15px var(--sans); color: var(--ink-3); margin-bottom: 18px; text-transform: capitalize; }
+  .crumb a { color: var(--ink-2); }
+  h1 { font-size: clamp(36px, 5.6vw, 60px); line-height: 1.04; letter-spacing: -0.02em; font-weight: 420; }
+  .dek { font: 400 clamp(20px, 2.2vw, 23px)/1.45 var(--serif); color: var(--ink-2); margin: 18px 0 0; max-width: 46ch; font-style: italic; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--rule); }
+  .body { display: grid; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 1080px) {
+    .body.has-toc { grid-template-columns: 220px minmax(0, var(--measure)); gap: 64px; }
+    .toc { position: sticky; top: 100px; align-self: start; }
+  }
+  .toc ol { list-style: none; margin: 8px 0 32px; padding: 0 0 0 12px; border-left: 2px solid var(--rule); }
+  .toc li { margin: 6px 0; font-size: 15px; line-height: 1.35; }
+  .toc .d3 { padding-left: 12px; }
+  .toc a { color: var(--ink-2); text-decoration: none; }
+  .toc a:hover { color: var(--link); text-decoration: underline; }
+  .after { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 32px 48px; margin-top: 64px; padding-top: 28px; border-top: 2px solid var(--ink); max-width: 980px; }
+  .after h2 { font: 500 13px var(--mono); color: var(--ink-3); margin-bottom: 12px; }
+  .links { list-style: none; margin: 0; padding: 0; }
+  .links li { padding: 6px 0; }
+  .links a { color: var(--ink); font-size: 17px; }
+  .none { color: var(--ink-3); font-size: 16px; }
+  .copy { background: none; cursor: pointer; min-height: 0; }
+  .share .tag { min-height: 34px; display: inline-flex; align-items: center; }
+  .pn { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .pn a { display: flex; flex-direction: column; gap: 4px; padding: 16px; border: 1px solid var(--rule); color: var(--ink); text-decoration: none; font: 400 19px/1.3 var(--serif); }
+  .pn a:hover { border-color: var(--saffron); }
+  .pn .nx { text-align: right; }
+  @media (max-width: 560px) { .pn { grid-template-columns: 1fr; } .pn .nx { text-align: left; } }
+</style>
+<script>
+  document.querySelectorAll<HTMLButtonElement>('button.copy').forEach((b) =>
+    b.addEventListener('click', async () => {
+      const out = b.closest('.share')?.querySelector('.copied');
+      try { await navigator.clipboard.writeText(b.dataset.url ?? location.href); if (out) out.textContent = 'Link copied.'; }
+      catch { if (out) out.textContent = 'Copy failed. The address is ' + (b.dataset.url ?? location.href); }
+    })
+  );
+</script>

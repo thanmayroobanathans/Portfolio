@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+import { withBase } from '../site.config.mjs';
+---
+<Base title="Not found" noindex>
+  <div class="wrap nf">
+    <p class="meta">404</p>
+    <h1>This page isn’t here.</h1>
+    <p>It may have moved, or the link had a typo. Try searching, or start from one of these.</p>
+    <p class="go"><button class="btn solid" type="button" data-open-search>Search the site</button> <a class="btn" href={withBase('/')}>Home</a> <a class="btn" href={withBase('/graph/')}>Graph</a></p>
+  </div>
+</Base>
+<style>
+  .nf { padding-top: 12vh; max-width: 720px; }
+  h1 { font-size: clamp(44px, 7vw, 76px); margin: 8px 0 18px; font-weight: 400; }
+  .go { display: flex; flex-wrap: wrap; gap: 10px; }
+</style>

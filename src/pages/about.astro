@@ -1,0 +1,60 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { site, withBase } from '../site.config.mjs';
+import { published } from '../lib/site-data';
+const a = site.author;
+const projects = await published('projects');
+// Skills are only the tools that appear in the project notes, so the list cannot claim more than the work shows.
+const tools = [...new Set(projects.flatMap((p) => p.data.stack))].filter((t) => !/^(GitHub Pages|Theming|Static export|CSV|JSON)$/.test(t)).sort((x, y) => x.localeCompare(y));
+---
+<Base title="About" description={`About ${a.name}: ${a.intro}`}>
+  <PageHead title="About" intro={a.intro} />
+  <div class="wrap about" data-pagefind-body data-pagefind-meta="type:About">
+    <span hidden data-pagefind-meta="title:About"></span>
+    <section>
+      <h2>How I like to build</h2>
+      <ol class="phil">{a.philosophy.map((p) => <li>{p}</li>)}</ol>
+    </section>
+    <section>
+      <h2>Interests</h2>
+      <ul class="plain">{a.interests.map((i) => <li>{i}</li>)}</ul>
+    </section>
+    <section>
+      <h2>Right now</h2>
+      <ul class="plain">{a.now.map((i) => <li>{i}</li>)}</ul>
+    </section>
+    <section>
+      <h2>Tools I have used in projects</h2>
+      <p class="tools">{tools.join(', ')}</p>
+      <p class="meta">Taken from the projects on this site. See <a href={withBase('/projects/')}>Projects</a> for where each was used.</p>
+    </section>
+    <section>
+      <h2>Education</h2>
+      <dl class="edu">{a.education.map((e) => <div><dt>{e.what}</dt><dd>{e.where}, <span class="meta">{e.when}</span></dd></div>)}</dl>
+    </section>
+    {a.achievements.length > 0 && (
+      <section><h2>Selected achievements</h2><ul class="plain">{a.achievements.map((x: string) => <li>{x}</li>)}</ul></section>
+    )}
+    <section>
+      <h2>Contact</h2>
+      <ul class="plain">
+        {a.email && <li><a href={`mailto:${a.email}`}>{a.email}</a></li>}
+        {a.links.map((l) => <li><a href={l.href} rel="me noopener">{l.label}</a></li>)}
+      </ul>
+      {a.resume && <p><a class="btn" href={withBase(a.resume)} download>Download résumé (PDF)</a></p>}
+    </section>
+  </div>
+</Base>
+<style>
+  .about { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 48px 72px; }
+  section { border-top: 2px solid var(--ink); padding-top: 16px; }
+  h2 { font-size: 28px; margin-bottom: 16px; }
+  .phil { margin: 0; padding: 0; list-style: none; counter-reset: p; }
+  .phil li { counter-increment: p; display: grid; grid-template-columns: 2.2em 1fr; font: 400 20px/1.45 var(--serif); padding: 10px 0; border-bottom: 1px solid var(--rule); }
+  .phil li::before { content: counter(p); font: 500 14px/2 var(--mono); color: var(--saffron); }
+  .plain { margin: 0; padding: 0; list-style: none; }
+  .plain li { padding: 8px 0; border-bottom: 1px solid var(--rule); }
+  .tools { font-size: 19px; }
+  .edu { margin: 0; } .edu dt { font: 500 20px var(--serif); } .edu dd { margin: 2px 0 0; color: var(--ink-2); }
+</style>

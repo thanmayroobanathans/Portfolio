@@ -1,0 +1,58 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import { published, href, isoDay } from '../../lib/site-data';
+const all = await published('journal');
+// Every month from the first entry to today (IST), each laid out Monday-first.
+const byDay = new Map<string, typeof all>();
+for (const e of all) { const k = isoDay(e.data.date); byDay.set(k, [...(byDay.get(k) ?? []), e]); }
+const today = isoDay(new Date());
+const first = all.length ? isoDay(all[all.length - 1].data.date) : today;
+const months: { y: number; m: number }[] = [];
+let [y, m] = first.split('-').map(Number);
+const [ty, tm] = today.split('-').map(Number);
+while (y < ty || (y === ty && m <= tm)) { months.unshift({ y, m }); m++; if (m > 12) { m = 1; y++; } }
+const monthName = (y: number, m: number) => new Intl.DateTimeFormat('en-IN', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(y, m - 1, 1)));
+const pad = (n: number) => String(n).padStart(2, '0');
+const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const written = byDay.size;
+---
+<Base title="Writing calendar" description="A calendar of days with journal entries.">
+  <PageHead title="Calendar" kind="journal" intro={`${written} ${written === 1 ? 'day' : 'days'} written so far. Each marked day links to what was written.`} />
+  <div class="wrap cal">
+    {months.map(({ y, m }) => {
+      const lead = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7;
+      const n = new Date(Date.UTC(y, m, 0)).getUTCDate();
+      return (
+        <section aria-label={monthName(y, m)}>
+          <h2>{monthName(y, m)}</h2>
+          <table>
+            <thead><tr>{days.map((d) => <th scope="col" abbr={d}>{d[0]}</th>)}</tr></thead>
+            <tbody>
+              {Array.from({ length: Math.ceil((lead + n) / 7) }, (_, w) => (
+                <tr>{Array.from({ length: 7 }, (_, i) => {
+                  const day = w * 7 + i - lead + 1;
+                  if (day < 1 || day > n) return <td></td>;
+                  const k = `${y}-${pad(m)}-${pad(day)}`;
+                  const es = byDay.get(k);
+                  return <td class:list={{ on: !!es, today: k === today }}>{es ? <a href={href('journal', es[0].id)} title={es.map((e) => e.data.title).join(', ')}>{day}</a> : <span>{day}</span>}</td>;
+                })}</tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+      );
+    })}
+  </div>
+</Base>
+<style>
+  .cal { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 36px 40px; }
+  h2 { font-size: 22px; margin-bottom: 10px; }
+  table { border-collapse: collapse; width: 100%; font: 400 14px var(--mono); }
+  th { color: var(--ink-3); font-weight: 500; padding: 4px 0; }
+  td { text-align: center; padding: 2px; }
+  td span, td a { display: grid; place-items: center; aspect-ratio: 1; color: var(--ink-3); text-decoration: none; border-radius: 2px; }
+  td.on a { background: var(--link); color: var(--paper); font-weight: 500; }
+  td.on a:hover { outline: 2px solid var(--ink); }
+  td.today span, td.today a { box-shadow: inset 0 0 0 1.5px var(--ink); }
+</style>

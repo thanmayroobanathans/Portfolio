@@ -1,0 +1,34 @@
+---
+import { href, fmtShort } from '../lib/site-data';
+import type { Repo } from '../lib/github.ts';
+interface Props { project: any; repo?: Repo; big?: boolean }
+const { project: p, repo, big = false } = Astro.props;
+const label = { building: 'Building', shipped: 'Shipped', paused: 'Paused', begun: 'Just begun', archived: 'Archived' }[p.data.status as string];
+---
+<article class:list={['pr', { big }]} data-tags={p.data.tags.join(' ')}>
+  <h3><a href={href('projects', p.id)}>{p.data.title}</a></h3>
+  <p class="s">{p.data.summary}</p>
+  <p class="meta facts">
+    <span class={`state ${p.data.status}`}>{label}</span>
+    {repo?.language && <span>{repo.language}</span>}
+    {repo && repo.stars > 0 && <span>{repo.stars} {repo.stars === 1 ? 'star' : 'stars'}</span>}
+    {repo && <span>updated <time datetime={repo.pushedAt}>{fmtShort(new Date(repo.pushedAt))}</time></span>}
+    {p.data.private && <span>private code</span>}
+  </p>
+  {p.data.stack.length > 0 && <p class="stack">{p.data.stack.join(' · ')}</p>}
+</article>
+<style>
+  .pr { padding: 22px 0; border-bottom: 1px solid var(--rule); display: grid; gap: 6px; }
+  h3 { font-size: 26px; }
+  h3 a { color: var(--ink); text-decoration: none; }
+  h3 a::after { content: ''; }
+  h3 a:hover { text-decoration: underline; text-decoration-color: var(--saffron); }
+  .s { margin: 0; color: var(--ink-2); max-width: 62ch; }
+  .facts { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 4px 0 0; }
+  .state { color: var(--ink); }
+  .state.building::before, .state.begun::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--saffron); margin-right: 6px; vertical-align: 1px; }
+  .stack { margin: 0; font-size: 15px; color: var(--ink-3); }
+  .big { padding: 26px 0 30px; }
+  .big h3 { font-size: clamp(30px, 3.6vw, 40px); }
+  .big .s { font: 400 20px/1.45 var(--serif); }
+</style>

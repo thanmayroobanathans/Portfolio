@@ -1,0 +1,16 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import EntryList from '../../components/EntryList.astro';
+import { published } from '../../lib/site-data';
+import { withBase } from '../../site.config.mjs';
+const all = await published('research');
+const cats = [...new Set(all.map((e) => e.data.category))].sort();
+---
+<Base title="Research" description="Engineering investigations, computational experiments, simulations and experimental logs.">
+  <PageHead title="Research" kind="research" intro="Investigations, experiments and simulations, with method, equations, code and what is still unknown." />
+  <div class="wrap">
+    {cats.length > 1 && <nav aria-label="Categories" style="margin-bottom:28px"><ul class="tags">{cats.map((c) => <li><a class="tag" href={withBase(`/research/category/${c}/`)}>{c.replace('-', ' / ')}</a></li>)}</ul></nav>}
+    {all.length ? <EntryList entries={all} collection="research" /> : <p>No research entries yet. Run <code>npm run new:research</code>.</p>}
+  </div>
+</Base>

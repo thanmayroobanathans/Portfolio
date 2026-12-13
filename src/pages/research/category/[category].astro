@@ -1,0 +1,17 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PageHead from '../../../components/PageHead.astro';
+import EntryList from '../../../components/EntryList.astro';
+import { published } from '../../../lib/site-data';
+export async function getStaticPaths() {
+  const all = await published('research');
+  return [...new Set(all.map((e) => e.data.category))].map((category) => ({ params: { category }, props: { entries: all.filter((e) => e.data.category === category) } }));
+}
+const { category } = Astro.params;
+const { entries } = Astro.props;
+const name = category.replace('-', ' / ');
+---
+<Base title={`Research: ${name}`} description={`Research entries in ${name}.`}>
+  <PageHead title={name.charAt(0).toUpperCase() + name.slice(1)} kind="research" intro={`${entries.length} research ${entries.length === 1 ? 'entry' : 'entries'}.`} />
+  <div class="wrap"><EntryList entries={entries} collection="research" showCategory={false} /></div>
+</Base>

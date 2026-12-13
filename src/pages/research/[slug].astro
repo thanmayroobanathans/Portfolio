@@ -1,0 +1,20 @@
+---
+import { render } from 'astro:content';
+import Article from '../../layouts/Article.astro';
+import { published, href } from '../../lib/site-data';
+
+export async function getStaticPaths() {
+  const all = await published('research');
+  return all.map((entry, i) => ({
+    params: { slug: entry.id },
+    props: {
+      entry,
+      next: all[i - 1] && { title: all[i - 1].data.title, href: href('research', all[i - 1].id) },
+      prev: all[i + 1] && { title: all[i + 1].data.title, href: href('research', all[i + 1].id) }
+    }
+  }));
+}
+const { entry, prev, next } = Astro.props;
+const { Content, headings } = await render(entry);
+---
+<Article entry={entry} collection="research" headings={headings} prev={prev} next={next}><Content /></Article>

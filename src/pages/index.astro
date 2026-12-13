@@ -1,0 +1,141 @@
+---
+import Base from '../layouts/Base.astro';
+import GraphSVG from '../components/GraphSVG.astro';
+import Jali from '../components/Jali.astro';
+import EntryList from '../components/EntryList.astro';
+import ProjectRow from '../components/ProjectRow.astro';
+import Status from '../components/Status.astro';
+import GithubNote from '../components/GithubNote.astro';
+import { published, contentIndex, projectsWithRepos, github, href, fmtShort } from '../lib/site-data';
+import { excerpt } from '../lib/content-index.ts';
+import { site, withBase } from '../site.config.mjs';
+
+const [journal, garden, research, proj, gh] = await Promise.all([published('journal'), published('garden'), published('research'), projectsWithRepos(), github()]);
+const { graph } = contentIndex();
+const featured = proj.enriched.filter((e) => e.project.data.featured).slice(0, 4);
+const essays = journal.filter((e) => e.data.category === 'essay').slice(0, 3);
+const tendedAt = (n: any) => (n.data.tended ?? n.data.planted)?.getTime() ?? 0;
+const notes = [...garden].sort((a, b) => tendedAt(b) - tendedAt(a)).slice(0, 5);
+const repos = [...gh.repos.repos].filter((r) => !r.fork && !site.github.exclude.map((x) => x.toLowerCase()).includes(r.name.toLowerCase())).sort((a, b) => b.pushedAt.localeCompare(a.pushedAt)).slice(0, 6);
+const latest = journal[0];
+const cal = gh.calendar;
+---
+<Base>
+  <section class="hero wrap" aria-labelledby="hero-h">
+    <div class="copy">
+      <p class="meta where">Vellore, India. Mechanical engineering.</p>
+      <h1 id="hero-h">I build to understand, and write every day to remember.</h1>
+      <p class="intro">{site.author.intro}</p>
+      <p class="cta">
+        {latest && <a class="btn solid" href={href('journal', latest.id)}>Read the latest entry</a>}
+        <a class="btn" href={withBase('/garden/')}>Walk the garden</a>
+      </p>
+    </div>
+    <figure class="window">
+      <div class="arch">
+        <Jali class="screen" size={40} />
+        <a href={withBase('/graph/')} class="g" aria-label="Open the knowledge graph">
+          <GraphSVG graph={graph} mini id="hero-graph" label={`Knowledge graph: ${graph.nodes.length} pieces, ${graph.links.length} links`} />
+        </a>
+      </div>
+      <figcaption class="meta">{graph.nodes.length} notes, entries and projects, joined by {graph.links.length} written links. <a href={withBase('/graph/')}>Open the graph</a></figcaption>
+    </figure>
+  </section>
+
+  <section class="wrap now" aria-labelledby="now-h">
+    <h2 id="now-h">Currently exploring</h2>
+    <ul>{site.author.now.map((n) => <li>{n}</li>)}</ul>
+  </section>
+
+  {featured.length > 0 && (
+    <section class="wrap block" aria-labelledby="fp-h">
+      <div class="section-head"><h2 id="fp-h">Featured projects</h2><a href={withBase('/projects/')}>All {proj.enriched.length} projects</a></div>
+      <div class="two">{featured.map((e) => <ProjectRow project={e.project} repo={e.repo} big />)}</div>
+    </section>
+  )}
+
+  <div class="wrap split block">
+    <section aria-labelledby="j-h">
+      <div class="section-head"><h2 id="j-h">Latest from the journal</h2><a href={withBase('/journal/')}>Journal</a></div>
+      {journal.length ? <EntryList entries={journal.slice(0, 5)} collection="journal" /> : <p class="empty">The first entry is on its way.</p>}
+    </section>
+    <section aria-labelledby="g-h">
+      <div class="section-head"><h2 id="g-h">Recently tended</h2><a href={withBase('/garden/')}>Garden</a></div>
+      <ul class="notes">
+        {notes.map((n) => <li><a href={href('garden', n.id)}>{n.data.title}</a><Status status={n.data.status} /><p>{n.data.description ?? excerpt(n.body ?? '', 110)}</p></li>)}
+      </ul>
+    </section>
+  </div>
+
+  {essays.length > 0 && (
+    <section class="wrap block" aria-labelledby="e-h">
+      <div class="section-head"><h2 id="e-h">Selected essays</h2></div>
+      <EntryList entries={essays} collection="journal" showCategory={false} />
+    </section>
+  )}
+
+  <div class="wrap split block">
+    <section aria-labelledby="r-h">
+      <div class="section-head"><h2 id="r-h">Research</h2><a href={withBase('/research/')}>All research</a></div>
+      {research.length ? <EntryList entries={research.slice(0, 3)} collection="research" compact /> : <p class="empty">No research entries yet.</p>}
+    </section>
+    <section aria-labelledby="gh-h">
+      <div class="section-head"><h2 id="gh-h">On GitHub</h2><a href={`https://github.com/${site.github.username}`} rel="noopener noreferrer">@{site.github.username}</a></div>
+      {repos.length ? (
+        <ul class="repos">{repos.map((r) => <li><a href={r.url} rel="noopener noreferrer">{r.name}</a><span class="meta">{r.language ?? 'repository'}, pushed {fmtShort(new Date(r.pushedAt))}</span></li>)}</ul>
+      ) : null}
+      {cal && (
+        <figure class="cal" aria-label={`${cal.total} contributions in the last year`}>
+          <svg viewBox={`0 0 ${cal.weeks.length * 11} 77`} role="img"><title>{cal.total} contributions in the last year</title>
+            {cal.weeks.map((w, x) => w.map((d, y) => <rect x={x * 11} y={y * 11} width="9" height="9" rx="1.5" class={`l${d.level}`}><title>{d.date}: {d.count}</title></rect>))}
+          </svg>
+          <figcaption class="meta">{cal.total} contributions in the last year</figcaption>
+        </figure>
+      )}
+      <GithubNote status={gh.repos.status} fetchedAt={gh.repos.fetchedAt} />
+    </section>
+  </div>
+
+  <section class="wrap block contact" aria-labelledby="c-h">
+    <div class="section-head"><h2 id="c-h">Write to me</h2></div>
+    <p>I read everything. The quickest way to reach me is through {site.author.email ? <a href={`mailto:${site.author.email}`}>{site.author.email}</a> : <a href={`https://github.com/${site.github.username}`}>GitHub</a>}.</p>
+    <ul class="tags">{site.author.links.map((l) => <li><a class="tag" href={l.href} rel="me noopener">{l.label}</a></li>)}<li><a class="tag" href={withBase('/rss.xml')}>RSS</a></li></ul>
+  </section>
+</Base>
+<style>
+  .hero { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 40px 64px; align-items: center; padding-top: clamp(40px, 7vw, 96px); padding-bottom: clamp(40px, 6vw, 80px); }
+  .where { margin: 0 0 22px; }
+  h1 { font-size: clamp(42px, 6.2vw, 78px); line-height: 1.0; letter-spacing: -0.028em; font-weight: 400; max-width: 14ch; }
+  .intro { font: 400 clamp(19px, 2vw, 22px)/1.5 var(--serif); color: var(--ink-2); margin: 26px 0 30px; max-width: 46ch; }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; }
+  .window { margin: 0; }
+  .arch { position: relative; aspect-ratio: 4 / 5; border-radius: 50% 50% 0 0 / 34% 34% 0 0; overflow: hidden; border: 2px solid var(--ink); background: var(--paper-2); }
+  .arch::after { content: ''; position: absolute; inset: 10px; border: 1px solid var(--rule); border-radius: inherit; pointer-events: none; }
+  .arch :global(.screen) { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--saffron); opacity: 0.16; }
+  .g { position: absolute; inset: 22% 6% 6%; display: grid; place-items: center; }
+  .window figcaption { margin-top: 12px; }
+  .now { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 8fr); gap: 16px 48px; padding-block: 28px; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+  .now h2 { font-size: 24px; }
+  .now ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .now li { font: 400 19px/1.45 var(--serif); padding-left: 22px; position: relative; }
+  .now li::before { content: ''; position: absolute; left: 0; top: 0.62em; width: 8px; height: 8px; transform: rotate(45deg); background: var(--saffron); }
+  .block { margin-top: 80px; }
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 0 48px; }
+  .split { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 56px; }
+  .notes { list-style: none; margin: 0; padding: 0; }
+  .notes li { padding: 14px 0; border-bottom: 1px solid var(--rule); display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: baseline; }
+  .notes a { font: 450 21px var(--serif); color: var(--ink); text-decoration: none; }
+  .notes a:hover { text-decoration: underline; text-decoration-color: var(--saffron); }
+  .notes p { grid-column: 1 / -1; margin: 0; font-size: 16px; color: var(--ink-2); }
+  .repos { list-style: none; margin: 0 0 16px; padding: 0; }
+  .repos li { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 10px 0; border-bottom: 1px solid var(--rule); }
+  .repos a { font: 450 19px var(--serif); }
+  .cal { margin: 18px 0 8px; } .cal svg { width: 100%; }
+  .cal rect { fill: var(--sand); } .cal .l1 { fill: color-mix(in srgb, var(--saffron) 35%, var(--sand)); } .cal .l2 { fill: color-mix(in srgb, var(--saffron) 60%, var(--sand)); } .cal .l3 { fill: color-mix(in srgb, var(--saffron) 80%, var(--sand)); } .cal .l4 { fill: var(--saffron); }
+  .contact p { font: 400 21px/1.5 var(--serif); max-width: 52ch; }
+  .empty { color: var(--ink-3); }
+  @media (max-width: 900px) {
+    .hero, .split, .now { grid-template-columns: minmax(0, 1fr); }
+    .window { max-width: 420px; }
+  }
+</style>

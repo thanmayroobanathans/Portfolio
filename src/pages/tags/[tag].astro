@@ -1,0 +1,29 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import { contentIndex, COLLECTION_LABEL } from '../../lib/site-data';
+import { excerpt } from '../../lib/content-index.ts';
+import { withBase } from '../../site.config.mjs';
+export async function getStaticPaths() {
+  const { docs } = contentIndex();
+  const tags = [...new Set(docs.flatMap((d) => d.tags))];
+  return tags.map((tag) => ({ params: { tag }, props: { docs: docs.filter((d) => d.tags.includes(tag)) } }));
+}
+const { tag } = Astro.params;
+const { docs } = Astro.props;
+---
+<Base title={`Tagged ${tag}`} description={`Everything tagged ${tag}.`}>
+  <PageHead title={tag} intro={`${docs.length} ${docs.length === 1 ? 'piece' : 'pieces'} tagged “${tag}”.`}><p><a href={withBase('/tags/')}>All tags</a></p></PageHead>
+  <div class="wrap" data-pagefind-body data-pagefind-meta="type:Tag">
+    <span hidden data-pagefind-meta={`title:Tag: ${tag}`}></span><span hidden data-pagefind-filter="type:Tag"></span>
+    <ul class="list">
+      {docs.map((d) => <li><span class="meta"><span class={`dot ${d.collection}`}></span> {COLLECTION_LABEL[d.collection]}</span><a href={withBase(d.url)}>{d.title}</a><p>{d.description ?? excerpt(d.body, 140)}</p></li>)}
+    </ul>
+  </div>
+</Base>
+<style>
+  .list { list-style: none; margin: 0; padding: 0; }
+  li { padding: 16px 0; border-bottom: 1px solid var(--rule); display: grid; gap: 4px; }
+  li a { font: 450 23px var(--serif); color: var(--ink); }
+  li p { margin: 0; color: var(--ink-2); }
+</style>

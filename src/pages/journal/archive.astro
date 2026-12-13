@@ -1,0 +1,28 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import { published, href, fmtShort } from '../../lib/site-data';
+import { site } from '../../site.config.mjs';
+const all = await published('journal');
+const fmtMonth = new Intl.DateTimeFormat('en-IN', { month: 'long', year: 'numeric', timeZone: site.timezone });
+const groups = new Map<string, typeof all>();
+for (const e of all) { const k = fmtMonth.format(e.data.date); groups.set(k, [...(groups.get(k) ?? []), e]); }
+---
+<Base title="Journal archive" description="Every journal entry, grouped by month.">
+  <PageHead title="Archive" kind="journal" intro={`${all.length} ${all.length === 1 ? 'entry' : 'entries'}, grouped by month.`} />
+  <div class="wrap months">
+    {[...groups].map(([m, es]) => (
+      <section>
+        <h2>{m}</h2>
+        <ol>{es.map((e) => <li><time datetime={e.data.date.toISOString()}>{fmtShort(e.data.date)}</time><a href={href('journal', e.id)}>{e.data.title}</a></li>)}</ol>
+      </section>
+    ))}
+  </div>
+</Base>
+<style>
+  .months { display: grid; gap: 40px; }
+  h2 { font-size: 28px; padding-top: 12px; border-top: 2px solid var(--ink); margin-bottom: 12px; }
+  ol { list-style: none; padding: 0; margin: 0; }
+  li { display: grid; grid-template-columns: 7.5em 1fr; gap: 16px; padding: 8px 0; border-bottom: 1px solid var(--rule); }
+  li a { color: var(--ink); font-size: 18px; }
+</style>
