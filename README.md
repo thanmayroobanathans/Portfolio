@@ -1,4 +1,4 @@
-# Thanmay Rooba Nathan: notebook, garden and workshop
+# S Thanmay Rooba Nathan: notebook, garden and workshop
 
 A personal website that is four things at once:
 
@@ -101,4 +101,4 @@ The repository deploys itself to GitHub Pages with GitHub Actions on every push 
 
 ## License
 
-Code: MIT (see [LICENSE](LICENSE)). Writing in `src/content/`: © Thanmay Rooba Nathan. To use another license, change `LICENSE` and `license` in `src/site.config.mjs`.
+Code: MIT (see [LICENSE](LICENSE)). Writing in `src/content/`: © S Thanmay Rooba Nathan. To use another license, change `LICENSE` and `license` in `src/site.config.mjs`.

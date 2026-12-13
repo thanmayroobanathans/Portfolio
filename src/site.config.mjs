@@ -4,13 +4,13 @@
 const env = (k, d) => (typeof process !== 'undefined' && process.env[k]) || d;
 
 export const site = {
-  name: 'Thanmay Rooba Nathan',
+  name: 'S Thanmay Rooba Nathan',
   shortName: 'Thanmay',
   // Absolute origin used for canonical URLs, RSS and the sitemap.
   url: env('SITE_URL', 'https://thanmayroobanathans.github.io'),
   // Path the site is served under. '/Portfolio' on GitHub Pages (it must match the repository name exactly), '/' on Vercel or a custom domain.
   base: env('BASE_PATH', '/Portfolio'),
-  title: 'Thanmay Rooba Nathan: notebook, garden and workshop',
+  title: 'S Thanmay Rooba Nathan: notebook, garden and workshop',
   description:
     'Mechanical engineering student at VIT Vellore. Projects, a daily journal, research notes and a connected garden of ideas.',
   locale: 'en-IN',
@@ -18,7 +18,7 @@ export const site = {
   license: 'MIT',
 
   author: {
-    name: 'Thanmay Rooba Nathan',
+    name: 'S Thanmay Rooba Nathan',
     // Only facts that are true today. Add more as they become true.
     intro:
       'I study mechanical engineering at VIT Vellore and build software on the side: a Formula 1 forecasting library, recon tools, study apps and a research workbench for Leonardo da Vinci’s notebooks.',

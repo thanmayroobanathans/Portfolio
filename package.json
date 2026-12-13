@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Personal digital garden, journal and engineering portfolio of Thanmay Rooba Nathan.",
+  "description": "Personal digital garden, journal and engineering portfolio of S Thanmay Rooba Nathan.",
   "license": "MIT",
   "scripts": {
     "dev": "astro dev",
