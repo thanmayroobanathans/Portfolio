@@ -1,0 +1,303 @@
+{
+  "owner": "thanmayroobanathans",
+  "projects": [
+    {
+      "repo": "formula-1-prediction",
+      "name": "pitwall-f1",
+      "line": "Formula 1, forecast before every race and graded in public afterwards.",
+      "status": "building",
+      "tags": [
+        "racing",
+        "data",
+        "python"
+      ],
+      "why": "Before each Grand Prix it commits, in writing and with a timestamp, to how likely each driver is to win, reach the podium, score points or retire. After the race it marks its own work, and nothing is edited after the fact.",
+      "how": "It uses free data only. Race pace is modelled circuit by circuit, then each race is simulated twenty thousand times so the share of races a driver wins becomes their probability. A new idea joins the forecasts only if it beats the current model on past races. It also covers tyre degradation, fuel effect, pace comparisons and championship odds.",
+      "stack": [
+        "Python",
+        "GitHub Actions",
+        "GitHub Pages"
+      ],
+      "learned": "",
+      "live": "https://thanmayroobanathans.github.io/formula-1-prediction/"
+    },
+    {
+      "repo": "osint",
+      "name": "OSINT Engine and FAHNDER",
+      "line": "Give it a username, email or domain, and it finds what the open internet already shows.",
+      "tags": [
+        "security",
+        "python",
+        "web"
+      ],
+      "why": "Open-source intelligence usually means juggling several tools by hand. This puts them behind one launcher and one report.",
+      "how": "Sherlock checks about 400 sites for a username, Holehe finds which sites an email is registered on, and SpiderFoot runs wider recon: DNS, WHOIS, subdomains, certificates, breaches and linked accounts. The engine picks the right tools for the target, runs them in parallel and writes a single HTML report. FAHNDER is the browser version, a static runner on GitHub Pages.",
+      "stack": [
+        "Python",
+        "Sherlock",
+        "Holehe",
+        "SpiderFoot",
+        "HTML"
+      ],
+      "learned": ""
+    },
+    {
+      "repo": "Finance-Tracker",
+      "name": "Sanctum",
+      "line": "A calm home for a student's money, study, tasks, focus, habits, goals and reflection.",
+      "tags": [
+        "python",
+        "web",
+        "study",
+        "design",
+        "philosophy"
+      ],
+      "why": "A first-year engineering student juggles too many things in too many apps. Sanctum gathers them in one cinematic place. Its ideas come from the Gita (Karma Yoga, Viveka, Samatvam, Abhyasa) used as practical reasoning: no religious pressure, no shame, no belief required.",
+      "how": "A Django app with modules for spending, tasks, focus and reflection. The visuals are original: midnight blue, indigo, antique gold, ivory and peacock green, with feather, flute and mandala motifs.",
+      "stack": [
+        "Python",
+        "Django",
+        "pytest"
+      ],
+      "learned": ""
+    },
+    {
+      "repo": "diva-showcase",
+      "name": "DIVA",
+      "line": "A provenance-first workbench for studying Leonardo da Vinci's manuscripts, starting with Codex Madrid I.",
+      "tags": [
+        "research",
+        "web",
+        "design",
+        "ai"
+      ],
+      "why": "Leonardo's notebooks are hard to read: mirror writing, old Italian, drawings woven into the text. DIVA turns scanned pages into something you can study and cite, and it never lets an interpretation pass for the manuscript itself.",
+      "how": "A page viewer with mirror reading and ink enhancement, region annotations, transcription, a searchable catalogue, a concept graph and interactive reconstructions of the mechanisms Leonardo drew. Every record says where it came from, who or what wrote it, and whether a person has checked it. It is early and says so: the page catalogue is an AI survey nobody has reviewed yet. The full workbench is private; the showcase linked here is a read-only build.",
+      "stack": [
+        "Next.js",
+        "TypeScript",
+        "Docker"
+      ],
+      "learned": "",
+      "status": "building"
+    },
+    {
+      "repo": "gymmen",
+      "name": "Gymmen",
+      "private": true,
+      "status": "building",
+      "line": "Type what you want to train, and it builds the workout and guides you through it.",
+      "tags": [
+        "fitness",
+        "android",
+        "ai"
+      ],
+      "why": "Workout plans rarely fit the day you're actually having: the time you have, the equipment around you, the shoulder that's sore.",
+      "how": "You write something like \"45 min, dumbbells only, arms, sore left shoulder\". Gymmen builds a structured workout with an open-weight AI model, shows each exercise with photos and instructions, runs a rest timer that vibrates, and logs every set to your history.",
+      "stack": [
+        "Flutter",
+        "Supabase",
+        "Open-weight AI models"
+      ],
+      "learned": ""
+    },
+    {
+      "repo": "malayalam-script-mastery",
+      "name": "Malayalam Script Mastery",
+      "private": true,
+      "line": "For people who speak Malayalam fluently but can't yet read or write it.",
+      "tags": [
+        "study",
+        "web",
+        "design",
+        "language"
+      ],
+      "why": "Many people speak Malayalam at home but never learned the script. They don't need the language taught again, only the bridge from the sounds they know to the letters on the page.",
+      "how": "An offline-first web app that moves from familiar sound to letter, then to decoding words, spelling, fluent reading and handwriting from memory. No framework and no runtime CDN; the personal edition needs no account and keeps everything on your device.",
+      "stack": [
+        "HTML",
+        "CSS",
+        "JavaScript",
+        "PWA"
+      ],
+      "learned": "",
+      "live": "https://malayalam-script-mastery.vercel.app/"
+    },
+    {
+      "repo": "v9",
+      "name": "Pulse",
+      "private": true,
+      "line": "Meet people who actually fit you. Swipe, match and chat, for VIT students only.",
+      "tags": [
+        "web",
+        "android",
+        "design",
+        "social"
+      ],
+      "how": "Sign-in is limited to VIT student Google accounts and enforced in the database rules. Everyone claims a unique username, profiles and posts stay private to accepted followers, and a match opens a one-to-one chat. Photos are cropped and compressed on the phone, so it runs on the free tier.",
+      "stack": [
+        "Next.js",
+        "Firebase",
+        "Capacitor"
+      ],
+      "learned": ""
+    },
+    {
+      "repo": "ink-music-sunset",
+      "name": "ink music editions",
+      "line": "Two restyled editions of the open-source ink music player: Neon Coast and Vigil.",
+      "tags": [
+        "design",
+        "android"
+      ],
+      "why": "A music player should feel like the music you play in it.",
+      "how": "GitHub builds each edition from the official ink music source at tag v2.1.26, with that edition's theme laid over it, so both install side by side with the official app. Neon Coast is Miami at night; Vigil is a rain-soaked city after midnight. Unofficial and not affiliated with ink.",
+      "stack": [
+        "Android",
+        "GitHub Actions",
+        "Theming"
+      ],
+      "learned": ""
+    },
+    {
+      "repo": "neh",
+      "name": "Pomo Nook",
+      "line": "A cozy Pomodoro timer with a little room that grows as you focus.",
+      "tags": [
+        "study",
+        "web",
+        "design",
+        "game"
+      ],
+      "why": "Focus is easier when something gentle grows because of it.",
+      "how": "Mochi, a small sprout, studies while you focus and rests during breaks. Finished sessions earn coins for furniture, outfits and room themes. It is one HTML file: no build step, no server, no tracking, and everything stays in your browser.",
+      "stack": [
+        "HTML",
+        "CSS",
+        "JavaScript"
+      ],
+      "learned": ""
+    },
+    {
+      "repo": "evs",
+      "name": "EVS Final Exam Trainer",
+      "line": "Adaptive practice for Environmental Sciences: 1,106 questions across all six modules.",
+      "tags": [
+        "study",
+        "web",
+        "data"
+      ],
+      "why": "Built to prepare for the EVS final exam, and shared so classmates could use it too.",
+      "how": "It chooses the next question from what you know and what you are about to forget. There is a 40-question mock exam spread by syllabus share, a mode that replays only your mistakes, and a drill for the conflicting numbers in the notes. No build step; progress is saved in your browser.",
+      "stack": [
+        "HTML",
+        "JavaScript"
+      ],
+      "learned": ""
+    },
+    {
+      "repo": "India_Studies",
+      "name": "India Studies Exam Trainer",
+      "line": "692 questions in 39 topics for India Studies, on the same adaptive engine.",
+      "tags": [
+        "study",
+        "web"
+      ],
+      "why": "The same idea as the EVS trainer, brought to the next course.",
+      "how": "Covers all six modules, from traditional knowledge and the Indian knowledge system to the Constitution, with adaptive practice and progress saved in the browser.",
+      "stack": [
+        "HTML",
+        "JavaScript"
+      ],
+      "learned": ""
+    },
+    {
+      "repo": "Applied-Chemistry-for-Engineers",
+      "name": "Applied Chemistry Trainer",
+      "private": true,
+      "line": "461 questions in 35 topics for Applied Chemistry, plus the syllabus in ten minutes.",
+      "tags": [
+        "study",
+        "web"
+      ],
+      "how": "The same adaptive engine as the EVS and India Studies trainers, with a section that teaches the course structure first, because the professor may ask anyone about it in class.",
+      "stack": [
+        "HTML",
+        "JavaScript"
+      ],
+      "learned": "",
+      "live": "https://thanmayroobanathans.github.io/BACHY109Syllabus-/"
+    },
+    {
+      "repo": "stint",
+      "name": "Stint",
+      "line": "A 90-minute focus timer for deep work.",
+      "tags": [
+        "study",
+        "web"
+      ],
+      "stack": [
+        "HTML",
+        "JavaScript"
+      ],
+      "learned": ""
+    },
+    {
+      "repo": "hospital_management",
+      "name": "Hospital Management",
+      "line": "Patients, doctors, medicines and sales, as a console program and a Streamlit website.",
+      "tags": [
+        "python",
+        "data"
+      ],
+      "how": "Records live in CSV files. Receipts, ID generation and date handling are written once and shared by the command-line program and the Streamlit front end.",
+      "stack": [
+        "Python",
+        "Streamlit",
+        "CSV"
+      ],
+      "learned": ""
+    },
+    {
+      "repo": "Library-Manage",
+      "name": "Library Manager",
+      "line": "Lending, due dates and fines for a small library, in Python.",
+      "tags": [
+        "python"
+      ],
+      "how": "Books go out for 14 days, a member can hold three at a time, and late returns cost 2 a day. Data is kept in a JSON file.",
+      "stack": [
+        "Python",
+        "JSON"
+      ],
+      "learned": ""
+    },
+    {
+      "repo": "Problem-Solving-Practice-Timer",
+      "name": "Problem Solving Timer",
+      "line": "A timer for practising problems against the clock.",
+      "tags": [
+        "study",
+        "web"
+      ],
+      "stack": [
+        "HTML",
+        "JavaScript"
+      ],
+      "learned": ""
+    },
+    {
+      "repo": "-Spurenleser",
+      "name": "Spurenleser",
+      "line": "Just begun. The story comes when there is something to show.",
+      "status": "begun",
+      "tags": [],
+      "learned": ""
+    }
+  ],
+  "skip": [
+    "GymMan",
+    "vasu",
+    "portfolio"
+  ]
+}
