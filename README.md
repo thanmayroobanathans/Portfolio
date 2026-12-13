@@ -1,6 +1,6 @@
 # S Thanmay Rooba Nathan: notebook, garden and workshop
 
-A personal website that is four things at once:
+A personal website and knowledge base built with Astro. It combines four kinds of content:
 
 - **Journal**: daily writing, with drafts, scheduled publishing, an archive, a calendar and RSS.
 - **Garden**: Obsidian-style notes with `[[wikilinks]]`, automatic backlinks and maturity stages (seed, developing, evergreen).
@@ -10,6 +10,18 @@ A personal website that is four things at once:
 A knowledge graph is drawn from the real links between all four, and global search covers everything.
 
 Live at **https://thanmayroobanathans.github.io/Portfolio/**
+
+## Tech stack
+
+| Area | Tools |
+|---|---|
+| Framework | [Astro](https://astro.build) with MDX and TypeScript |
+| Content | Markdown collections validated with Zod; remark/rehype pipeline with wikilinks, KaTeX maths and HTML sanitising |
+| Knowledge graph | d3-force, with d3 zoom, drag and selection |
+| Search | [Pagefind](https://pagefind.app) static search index |
+| Feeds and SEO | RSS and sitemap |
+| Testing | Vitest (unit) and Playwright with axe-core (end-to-end and accessibility) |
+| Hosting | GitHub Pages via GitHub Actions |
 
 ## Quick start
 
